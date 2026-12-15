@@ -1,5 +1,4 @@
 #include "codexion.h"
-#include <stdlib.h>
 
 int	just_some_if(int i, t_data *res, char **av)
 {
