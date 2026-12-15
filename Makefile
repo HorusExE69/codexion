@@ -1,11 +1,18 @@
-SRCS = parse.c codexion.c parse_utils.c
+SRC_DIR = src
+S_FILES = parse.c codexion.c parse_utils.c
+SRCS = $(addprefix $(SRC_DIR)/, $(S_FILES))
 # SRCS_BONUS = 
 
 OBJ_DIR = obj
-OBJS = $(addprefix $(OBJ_DIR)/, $(SRCS:.c=.o))
-OBJS_BONUS = $(addprefix $(OBJ_DIR)/, $(SRCS_BONUS:.c=.o))
+OBJS = $(addprefix $(OBJ_DIR)/, $(S_FILES:.c=.o))
+# OBJS_BONUS = $(addprefix $(OBJ_DIR)/, $(SRCS_BONUS:.c=.o))
+
+HEADER_DIR = inc
+H_FILES = coder.h dongle.h heap.h include.h sim.h data.h codexion.h
+HEADERS = $(addprefix $(HEADER_DIR)/, $(H_FILES))
+
 NAME = codexion
-CFLAGS = -Wall -Werror -Wextra
+CFLAGS = -Wall -Werror -Wextra -pthread -I inc
 
 
 all: $(NAME)
@@ -13,15 +20,15 @@ all: $(NAME)
 $(NAME): $(OBJS)
 		$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
 
-$(OBJ_DIR)/%.o: %.c  | $(OBJ_DIR)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS)  | $(OBJ_DIR)
 	cc -c $(CFLAGS) $< -o $@
 
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
 
 debug: CFLAGS += -g3 -O0
-debug: fclean $(NAME)
-	valgrind $(VALGRIND_FLAGS) ./$(NAME) $(ARGS)
+debug: re
+	valgrind --leak-check=full ./$(NAME) $(ARGS)
 
 bonus : .bonus
 
