@@ -40,7 +40,7 @@ t_data	*parser(int ac, char **av)
 	if (!res)
 		return (NULL);
 	if (ac != 9)
-		return (res);
+		return (NULL);
 	i = 1;
 	while (i < ac)
 	{

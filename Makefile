@@ -1,5 +1,5 @@
 SRC_DIR = src
-S_FILES = parse.c codexion.c parse_utils.c
+S_FILES = parse.c codexion.c parse_utils.c sim.c dongle_utils.c
 SRCS = $(addprefix $(SRC_DIR)/, $(S_FILES))
 # SRCS_BONUS = 
 

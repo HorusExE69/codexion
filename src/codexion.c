@@ -2,28 +2,49 @@
 
 int	main(int ac, char **av)
 {
-	t_data	*res;
+	t_data		*data;
+	t_sim		*sim;
+	pthread_t	mon;
+	int			i;
 
-	res = parser(ac, av);
-	if (!res)
+	data = parser(ac, av);
+	if (!data)
 	{
 		__builtin_printf("Error: invalid arguments\n");
 		return (1);
 	}
-	__builtin_printf("=== Codexion arguments ===\n");
-	__builtin_printf("number_of_coders     : %d\n", res->nb_coders);
-	__builtin_printf("time_to_burnout      : %d ms\n", res->tt_burnout);
-	__builtin_printf("time_to_compile      : %d ms\n", res->tt_compil);
-	__builtin_printf("time_to_debug        : %d ms\n", res->tt_debug);
-	__builtin_printf("time_to_refactor     : %d ms\n", res->tt_refactor);
-	__builtin_printf("nb_compiles_required : %d\n", res->nb_compil);
-	__builtin_printf("dongle_cooldown      : %d ms\n", res->dgl_cntdwn);
-	if (res->scheduler == FIFO)
-		__builtin_printf("scheduler            : fifo\n");
-	else if (res->scheduler == EDF)
-		__builtin_printf("scheduler            : edf\n");
-	else
-		__builtin_printf("scheduler            : INVALID\n");
-	__builtin_printf("==========================\n");
+	sim = init_sim(data);
+	if (!sim)
+	{
+		__builtin_printf("Error: simulation init failed\n");
+		free(data);
+		return(1);
+	}
+	pthread_create(&mon, NULL, monitor_routine, sim);
+	i = 0;
+	while (i < data->nb_coders)
+	{
+		pthread_create(&sim->coders[i].thread, NULL, coder_routine, &sim->coders[i]);
+		i++;
+	}
+	i = 0;
+	while (i < data->nb_coders)
+	{
+		pthread_join(sim->coders[i].thread, NULL);
+		i++;
+	}
+	pthread_join(mon, NULL);
+	i = 0;
+	while (i < data->nb_coders)
+	{
+		pthread_mutex_destroy(&sim->dongles[i].lock);
+		i++;
+	}
+	pthread_mutex_destroy(&sim->log_lock);
+	pthread_mutex_destroy(&sim->finish_lock);
+	free(sim->dongles);
+	free(sim->coders);
+	free(sim);
+	free(data);
 	return (0);
 }
