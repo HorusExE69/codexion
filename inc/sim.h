@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   sim.h                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: habretag <habretag@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/18 16:14:06 by habretag          #+#    #+#             */
+/*   Updated: 2026/12/18 16:14:07 by habretag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef SIM_H
 # define SIM_H
 # include "include.h"
@@ -10,11 +22,11 @@ typedef struct s_sim
 	t_data			*config;
 	t_coder			*coders;
 	t_dongle		*dongles;
-	pthread_mutex_t	log_lock;	
-	pthread_mutex_t finish_lock;
-	volatile int	stop;
+	pthread_mutex_t	log_lock;
+	pthread_mutex_t	state_lock;
+	int				stop;
+	long long		next_seq;
 	long long		start_time;
-	int				coders_finished;
 }	t_sim;
 
 #endif

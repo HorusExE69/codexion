@@ -1,0 +1,74 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   coder.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: habretag <habretag@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/18 16:13:58 by habretag          #+#    #+#             */
+/*   Updated: 2026/12/18 16:13:59 by habretag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "codexion.h"
+
+static void	*lone_coder(t_coder *c)
+{
+	t_dongle	*d;
+
+	d = &c->sim->dongles[0];
+	pthread_mutex_lock(&d->lock);
+	d->taken = 1;
+	pthread_mutex_unlock(&d->lock);
+	sim_log(c->sim, c->id, "has taken a dongle");
+	while (!sim_stopped(c->sim))
+		event_wait(c, 0);
+	return (NULL);
+}
+
+static int	compile_once(t_coder *c, int d1, int d2)
+{
+	t_sim	*sim;
+
+	sim = c->sim;
+	if (!take_dongles(c, d1, d2))
+		return (0);
+	pthread_mutex_lock(&sim->state_lock);
+	c->last_compile_start = now_ms();
+	pthread_mutex_unlock(&sim->state_lock);
+	sim_log(sim, c->id, "is compiling");
+	smart_sleep(sim, sim->config->tt_compil);
+	release_dongles(c, d1, d2);
+	pthread_mutex_lock(&sim->state_lock);
+	c->compiles_done++;
+	pthread_mutex_unlock(&sim->state_lock);
+	return (1);
+}
+
+void	*coder_routine(void *arg)
+{
+	t_coder	*c;
+	int		d1;
+	int		d2;
+
+	c = (t_coder *)arg;
+	if (c->sim->config->nb_coders == 1)
+		return (lone_coder(c));
+	d1 = c->left_dongle;
+	d2 = c->right_dongle;
+	if (d1 > d2)
+	{
+		d1 = c->right_dongle;
+		d2 = c->left_dongle;
+	}
+	while (!sim_stopped(c->sim))
+	{
+		if (!compile_once(c, d1, d2))
+			break ;
+		sim_log(c->sim, c->id, "is debugging");
+		smart_sleep(c->sim, c->sim->config->tt_debug);
+		sim_log(c->sim, c->id, "is refactoring");
+		smart_sleep(c->sim, c->sim->config->tt_refactor);
+	}
+	return (NULL);
+}

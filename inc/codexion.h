@@ -6,7 +6,7 @@
 /*   By: habretag <habretag@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 14:06:24 by habretag          #+#    #+#             */
-/*   Updated: 2026/12/17 15:48:13 by habretag         ###   ########.fr       */
+/*   Updated: 2026/12/18 16:14:19 by habretag         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,15 +21,28 @@ t_data		*parser(int ac, char **av);
 int			parse_to_int(char *arg);
 t_scheduler	parse_scheduler(char *arg);
 
-// Dongle
-int			take_dongle(t_sim *sim, int id, t_dongle *dgl);
-void		release_dongle(t_sim *sim, t_dongle *dgl);
+// Dongles
+int			take_dongles(t_coder *c, int d1, int d2);
+void		release_dongles(t_coder *c, int d1, int d2);
 
-// Sim
+// Event (reveil des coders)
+void		event_wait(t_coder *c, long long until);
+void		event_notify(t_coder *c);
+void		notify_dongle_users(t_sim *sim, int i);
+void		wake_all_coders(t_sim *sim);
+
+// Init / cleanup
 t_sim		*init_sim(t_data *config);
-void		*coder_routine(void *arg);
-void		sim_log(t_sim *sim, int id, char *msg);
+void		destroy_sim(t_sim *sim);
+
+// Temps / logs / etat
 long long	now_ms(void);
+int			sim_stopped(t_sim *sim);
+void		sim_log(t_sim *sim, int id, char *msg);
+void		smart_sleep(t_sim *sim, long long ms);
+
+// Threads
+void		*coder_routine(void *arg);
 void		*monitor_routine(void *arg);
 
 #endif

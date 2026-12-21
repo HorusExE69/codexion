@@ -1,8 +1,20 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parse.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: habretag <habretag@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/18 16:13:22 by habretag          #+#    #+#             */
+/*   Updated: 2026/12/18 16:15:01 by habretag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
 int	just_some_if(int i, t_data *res, char **av)
 {
-	int nb;
+	int	nb;
 
 	if (i == 8)
 	{
@@ -33,7 +45,7 @@ int	just_some_if(int i, t_data *res, char **av)
 
 t_data	*parser(int ac, char **av)
 {
-	int 	i;
+	int		i;
 	t_data	*res;
 
 	res = malloc(sizeof(t_data));
