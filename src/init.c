@@ -24,7 +24,6 @@ static int	init_locks(t_sim *sim)
 	return (1);
 }
 
-/* Capacite 2 par file : un dongle n'a que 2 voisins. */
 static int	init_dongles(t_sim *sim)
 {
 	int	i;

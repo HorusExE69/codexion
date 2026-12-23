@@ -47,7 +47,6 @@ void	smart_sleep(t_coder *c, long long ms)
 		event_wait(c, end);
 }
 
-/* Arret de la simu (fin normale ou erreur) : stop = 1 et on reveille tout. */
 void	sim_request_stop(t_sim *sim)
 {
 	pthread_mutex_lock(&sim->state_lock);

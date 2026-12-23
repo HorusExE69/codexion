@@ -12,10 +12,6 @@
 
 #include "codexion.h"
 
-/*
-** Entier positif strict : un '+' optionnel puis au moins un chiffre,
-** rien d'autre. Renvoie -1 si invalide ou si ca depasse INT_MAX.
-*/
 int	parse_to_int(char *arg)
 {
 	long	res;

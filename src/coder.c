@@ -12,7 +12,6 @@
 
 #include "codexion.h"
 
-/* Attend que main ait cree tous les threads (ou demande l'arret). */
 static void	wait_start(t_coder *c)
 {
 	int	go;
@@ -28,7 +27,6 @@ static void	wait_start(t_coder *c)
 	}
 }
 
-/* 1 seul coder = 1 seul dongle : il ne peut jamais compiler. */
 static void	*lone_coder(t_coder *c)
 {
 	t_dongle	*d;
@@ -43,11 +41,6 @@ static void	*lone_coder(t_coder *c)
 	return (NULL);
 }
 
-/*
-** "is debugging" est affiche AVANT de rendre les dongles : sinon un voisin
-** pourrait afficher "is compiling" avant, et le log semblerait montrer
-** deux voisins qui compilent en meme temps.
-*/
 static int	compile_once(t_coder *c, int d1, int d2)
 {
 	t_sim	*sim;

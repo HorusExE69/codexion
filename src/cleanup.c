@@ -12,7 +12,6 @@
 
 #include "codexion.h"
 
-/* Detruit les count premiers dongles (ceux qui ont ete initialises). */
 void	free_dongles(t_sim *sim, int count)
 {
 	while (--count >= 0)
@@ -24,7 +23,6 @@ void	free_dongles(t_sim *sim, int count)
 	sim->dongles = NULL;
 }
 
-/* Detruit les events des count premiers coders. */
 void	free_coders(t_sim *sim, int count)
 {
 	while (--count >= 0)

@@ -12,7 +12,6 @@
 
 #include "codexion.h"
 
-/* Renvoie le nombre de coders vraiment crees (s'arrete au 1er echec). */
 static int	create_coders(t_sim *sim)
 {
 	int	i;
@@ -28,13 +27,6 @@ static int	create_coders(t_sim *sim)
 	return (i);
 }
 
-/*
-** Depart commun : le chrono demarre une fois tous les threads crees,
-** et les premieres demandes sont deja dans les files.
-** Si un pthread_create a echoue, on ouvre quand meme la porte mais avec
-** stop = 1, pour que les coders deja crees sortent tout de suite.
-** nb_compiles = 0 : rien a faire, on s'arrete avant le premier log.
-*/
 static void	open_gate(t_sim *sim, int all_created)
 {
 	int	i;
@@ -55,7 +47,6 @@ static void	open_gate(t_sim *sim, int all_created)
 	wake_all_coders(sim);
 }
 
-/* On ne joint que les threads qui existent vraiment. */
 static int	run_threads(t_sim *sim)
 {
 	pthread_t	mon;

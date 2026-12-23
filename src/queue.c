@@ -12,11 +12,6 @@
 
 #include "codexion.h"
 
-/*
-** Met la meme demande dans la file des 2 dongles du coder.
-** fifo : priorite = seq (ordre d'arrivee)
-** edf  : priorite = deadline, seq ne sert qu'a departager
-*/
 void	queue_request(t_coder *c, long long seq)
 {
 	t_request	req;
@@ -38,12 +33,6 @@ void	queue_request(t_coder *c, long long seq)
 	pthread_mutex_unlock(&b->lock);
 }
 
-/*
-** Premieres demandes, posees par main AVANT le depart, pour que l'ordre
-** ne depende pas de quel thread demarre en premier : impairs (seq = id)
-** puis pairs (seq = n + id). Les demandes suivantes prennent next_seq,
-** qui demarre a 2n + 1.
-*/
 void	queue_first_requests(t_sim *sim)
 {
 	int	i;
