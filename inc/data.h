@@ -13,7 +13,7 @@
 #ifndef DATA_H
 # define DATA_H
 
-typedef enum e_SchedulerType
+typedef enum e_scheduler
 {
 	FIFO,
 	EDF,

@@ -12,6 +12,19 @@
 
 #include "codexion.h"
 
+int	init_event(t_coder *c)
+{
+	c->ev_flag = 0;
+	if (pthread_mutex_init(&c->ev_lock, NULL))
+		return (0);
+	if (pthread_cond_init(&c->ev_cond, NULL))
+	{
+		pthread_mutex_destroy(&c->ev_lock);
+		return (0);
+	}
+	return (1);
+}
+
 void	event_wait(t_coder *c, long long until)
 {
 	struct timespec	ts;

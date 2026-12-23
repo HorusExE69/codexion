@@ -16,5 +16,7 @@
 # include <unistd.h>
 # include <stdlib.h>
 # include <stdio.h>
+# include <string.h>
+# include <limits.h>
 # include <time.h>
 #endif

@@ -12,6 +12,23 @@
 
 #include "codexion.h"
 
+/* Attend que main ait cree tous les threads (ou demande l'arret). */
+static void	wait_start(t_coder *c)
+{
+	int	go;
+
+	while (1)
+	{
+		pthread_mutex_lock(&c->sim->state_lock);
+		go = c->sim->started || c->sim->stop;
+		pthread_mutex_unlock(&c->sim->state_lock);
+		if (go)
+			return ;
+		event_wait(c, 0);
+	}
+}
+
+/* 1 seul coder = 1 seul dongle : il ne peut jamais compiler. */
 static void	*lone_coder(t_coder *c)
 {
 	t_dongle	*d;
@@ -26,6 +43,11 @@ static void	*lone_coder(t_coder *c)
 	return (NULL);
 }
 
+/*
+** "is debugging" est affiche AVANT de rendre les dongles : sinon un voisin
+** pourrait afficher "is compiling" avant, et le log semblerait montrer
+** deux voisins qui compilent en meme temps.
+*/
 static int	compile_once(t_coder *c, int d1, int d2)
 {
 	t_sim	*sim;
@@ -37,7 +59,8 @@ static int	compile_once(t_coder *c, int d1, int d2)
 	c->last_compile_start = now_ms();
 	pthread_mutex_unlock(&sim->state_lock);
 	sim_log(sim, c->id, "is compiling");
-	smart_sleep(sim, sim->config->tt_compil);
+	smart_sleep(c, sim->config->tt_compil);
+	sim_log(sim, c->id, "is debugging");
 	release_dongles(c, d1, d2);
 	pthread_mutex_lock(&sim->state_lock);
 	c->compiles_done++;
@@ -52,6 +75,7 @@ void	*coder_routine(void *arg)
 	int		d2;
 
 	c = (t_coder *)arg;
+	wait_start(c);
 	if (c->sim->config->nb_coders == 1)
 		return (lone_coder(c));
 	d1 = c->left_dongle;
@@ -65,10 +89,9 @@ void	*coder_routine(void *arg)
 	{
 		if (!compile_once(c, d1, d2))
 			break ;
-		sim_log(c->sim, c->id, "is debugging");
-		smart_sleep(c->sim, c->sim->config->tt_debug);
+		smart_sleep(c, c->sim->config->tt_debug);
 		sim_log(c->sim, c->id, "is refactoring");
-		smart_sleep(c->sim, c->sim->config->tt_refactor);
+		smart_sleep(c, c->sim->config->tt_refactor);
 	}
 	return (NULL);
 }

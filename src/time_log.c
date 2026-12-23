@@ -38,11 +38,20 @@ void	sim_log(t_sim *sim, int id, char *msg)
 	pthread_mutex_unlock(&sim->log_lock);
 }
 
-void	smart_sleep(t_sim *sim, long long ms)
+void	smart_sleep(t_coder *c, long long ms)
 {
 	long long	end;
 
 	end = now_ms() + ms;
-	while (!sim_stopped(sim) && now_ms() < end)
-		usleep(500);
+	while (!sim_stopped(c->sim) && now_ms() < end)
+		event_wait(c, end);
+}
+
+/* Arret de la simu (fin normale ou erreur) : stop = 1 et on reveille tout. */
+void	sim_request_stop(t_sim *sim)
+{
+	pthread_mutex_lock(&sim->state_lock);
+	sim->stop = 1;
+	pthread_mutex_unlock(&sim->state_lock);
+	wake_all_coders(sim);
 }

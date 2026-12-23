@@ -25,6 +25,7 @@ typedef struct s_sim
 	pthread_mutex_t	log_lock;
 	pthread_mutex_t	state_lock;
 	int				stop;
+	int				started;
 	long long		next_seq;
 	long long		start_time;
 }	t_sim;

@@ -12,30 +12,6 @@
 
 #include "codexion.h"
 
-static void	push_requests(t_coder *c, t_dongle *a, t_dongle *b)
-{
-	t_request	req;
-
-	pthread_mutex_lock(&c->sim->state_lock);
-	if (c->compiles_done == 0 && c->id % 2 == 1)
-		req.seq = c->id;
-	else if (c->compiles_done == 0)
-		req.seq = c->sim->config->nb_coders + c->id;
-	else
-		req.seq = c->sim->next_seq++;
-	pthread_mutex_unlock(&c->sim->state_lock);
-	req.coder_id = c->id;
-	req.priority = req.seq;
-	if (c->sim->config->scheduler == EDF)
-		req.priority = c->last_compile_start + c->sim->config->tt_burnout;
-	pthread_mutex_lock(&a->lock);
-	heap_push(&a->queue, req);
-	pthread_mutex_unlock(&a->lock);
-	pthread_mutex_lock(&b->lock);
-	heap_push(&b->queue, req);
-	pthread_mutex_unlock(&b->lock);
-}
-
 static int	can_take(t_coder *c, t_dongle *a, t_dongle *b, long long *wake)
 {
 	long long	cool;
@@ -80,10 +56,17 @@ int	take_dongles(t_coder *c, int d1, int d2)
 	t_dongle	*a;
 	t_dongle	*b;
 	long long	wake;
+	long long	seq;
 
 	a = &c->sim->dongles[d1];
 	b = &c->sim->dongles[d2];
-	push_requests(c, a, b);
+	if (c->compiles_done > 0)
+	{
+		pthread_mutex_lock(&c->sim->state_lock);
+		seq = c->sim->next_seq++;
+		pthread_mutex_unlock(&c->sim->state_lock);
+		queue_request(c, seq);
+	}
 	while (!sim_stopped(c->sim))
 	{
 		if (try_take(c, a, b, &wake))

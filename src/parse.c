@@ -12,34 +12,33 @@
 
 #include "codexion.h"
 
-int	just_some_if(int i, t_data *res, char **av)
+static int	*field_at(t_data *res, int i)
+{
+	int	*fields[7];
+
+	fields[0] = &res->nb_coders;
+	fields[1] = &res->tt_burnout;
+	fields[2] = &res->tt_compil;
+	fields[3] = &res->tt_debug;
+	fields[4] = &res->tt_refactor;
+	fields[5] = &res->nb_compil;
+	fields[6] = &res->dgl_cntdwn;
+	return (fields[i - 1]);
+}
+
+static int	parse_arg(int i, t_data *res, char *arg)
 {
 	int	nb;
 
 	if (i == 8)
 	{
-		res->scheduler = parse_scheduler(av[i]);
-		if (res->scheduler == BAD)
-			return (0);
-		return (1);
+		res->scheduler = parse_scheduler(arg);
+		return (res->scheduler != BAD);
 	}
-	nb = parse_to_int(av[i]);
-	if (nb < 0)
+	nb = parse_to_int(arg);
+	if (nb < 0 || (i == 1 && nb == 0))
 		return (0);
-	if (i == 1)
-		res->nb_coders = nb;
-	if (i == 2)
-		res->tt_burnout = nb;
-	if (i == 3)
-		res->tt_compil = nb;
-	if (i == 4)
-		res->tt_debug = nb;
-	if (i == 5)
-		res->tt_refactor = nb;
-	if (i == 6)
-		res->nb_compil = nb;
-	if (i == 7)
-		res->dgl_cntdwn = nb;
+	*field_at(res, i) = nb;
 	return (1);
 }
 
@@ -48,16 +47,19 @@ t_data	*parser(int ac, char **av)
 	int		i;
 	t_data	*res;
 
+	if (ac != 9)
+		return (NULL);
 	res = malloc(sizeof(t_data));
 	if (!res)
-		return (NULL);
-	if (ac != 9)
 		return (NULL);
 	i = 1;
 	while (i < ac)
 	{
-		if (!just_some_if(i, res, av))
+		if (!parse_arg(i, res, av[i]))
+		{
+			free(res);
 			return (NULL);
+		}
 		i++;
 	}
 	return (res);

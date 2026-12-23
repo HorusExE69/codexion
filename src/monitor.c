@@ -59,14 +59,6 @@ static void	declare_burnout(t_sim *sim, int id)
 	wake_all_coders(sim);
 }
 
-static void	stop_sim(t_sim *sim)
-{
-	pthread_mutex_lock(&sim->state_lock);
-	sim->stop = 1;
-	pthread_mutex_unlock(&sim->state_lock);
-	wake_all_coders(sim);
-}
-
 void	*monitor_routine(void *arg)
 {
 	t_sim	*sim;
@@ -83,7 +75,7 @@ void	*monitor_routine(void *arg)
 		}
 		if (all_done(sim))
 		{
-			stop_sim(sim);
+			sim_request_stop(sim);
 			return (NULL);
 		}
 		usleep(1000);
