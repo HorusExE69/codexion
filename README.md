@@ -51,4 +51,6 @@ All arguments are required. Numbers must be non-negative integers no larger than
 - Binary heap: Cormen et al., *Introduction to Algorithms*, ch. 6 (Heapsort / priority queues)
 - Earliest Deadline First scheduling: Liu & Layland (1973)
 
-**Use of AI:** an AI assistant (Claude) was used to review the code against the subject, to explain the binary heap and the condition-variable event pattern, to help implement the scheduler, the event wake-up system and the error handling, and to write a test suite (log checker, Valgrind, sanitizers, malloc-failure tests). Every part was reviewed, tested and understood before being kept.
+**Use of AI:** an AI assistant (Claude), was used to review the code against the subject.
+To explain the binary heap and the condition-variable event pattern and to write a test suite (log checker, Valgrind, sanitizers, malloc-failure tests).
+It also explain me the `pthread.h` lib.
